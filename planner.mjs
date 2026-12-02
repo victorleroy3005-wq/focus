@@ -25,12 +25,13 @@ export function plan(subjects,days){
   const review=chapters.reduce((a,x)=>a+(x.structured?Math.round(x.target*.15):0),0);
   const available=days.filter(d=>!s.exam||d.date<s.exam);
   let margin=0;
-  if(s.exam&&review){for(let n=1;n<=5;n++){const cutoff=shift(s.exam,-n);const before=available.filter(d=>d.date<cutoff).reduce((a,d)=>a+num(d.minutes)*.85,0);const after=available.filter(d=>d.date>=cutoff).reduce((a,d)=>a+num(d.minutes)*.85,0);if(before>=learn&&after>=review){margin=n;break;}}}
+  if(s.exam&&review){for(let n=5;n>=1;n--){const cutoff=shift(s.exam,-n);const before=available.filter(d=>d.date<cutoff).reduce((a,d)=>a+num(d.minutes)*.85,0);const after=available.filter(d=>d.date>=cutoff).reduce((a,d)=>a+num(d.minutes)*.85,0);if(before>=learn&&after>=review){margin=n;break;}}}
   const cutoff=s.exam?shift(s.exam,-margin):null;
   margins.push({subject:s.name,days:margin,learningDeadline:cutoff});
   for(const {c,structured,learning,target} of chapters){
    const base={subject:s.name,chapter:c.name,subjectId:s.id,chapterId:c.id,ects:num(s.ects),exam:s.exam,last:-7,reviewDue:c.reviewDue};
    const add=(activity,remaining,deadline,earliest=null,dependency=null)=>{const t={...base,activity,remaining:Math.round(num(remaining)),deadline,earliest,dependency};if(t.remaining)tasks.push(t);return t;};
+   if(c.prepDeadline){add(c.prepActivity,c.prepMinutes,c.prepDeadline);tasks.at(-1)&&c.prepMinutes&&(tasks.at(-1).exam=c.prepDeadline);continue;}
    const read=add('Lecture',structured&&!c.mastered&&c.slides&&c.readFirst?target*.15*Math.max(0,1-num(c.readSlides)/c.slides):0,cutoff);
    const study=add('Apprentissage',learning,cutoff,null,read);
    const exercise=add('Exercices',c.mastered?0:Math.max(0,num(c.exerciseMinutes)-num(c.exerciseDone)),s.exam,null,study);
