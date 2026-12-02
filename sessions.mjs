@@ -1,0 +1,5 @@
+export const activities=['Lecture','Apprentissage','Exercices','Révision'];
+export const elapsed=(t,now=Date.now())=>Math.max(0,t.accumulated+(t.started==null?0:now-t.started));
+export function pause(t,now=Date.now()){return {...t,accumulated:elapsed(t,now),started:null}}
+export function resume(t,now=Date.now()){return t.started==null?{...t,started:now}:t}
+export function rebuild(state){for(const s of state.subjects)for(const c of s.chapters){c.readSlides=0;c.learnedSlides=0;c.mastered=false;c.mastery='Non commencé';c.reviewDone=0;c.exerciseDone=0;for(const x of state.sessions.filter(x=>x.subjectId===s.id&&x.chapterId===c.id).sort((a,b)=>a.ended-b.ended)){if(x.activity==='Lecture')c.readSlides=Math.max(c.readSlides,Math.min(c.slides,x.slide||0));if(x.activity==='Apprentissage')c.learnedSlides=Math.max(c.learnedSlides,Math.min(c.slides,x.slide||0));if(x.activity==='Révision')c.reviewDone+=x.minutes;if(x.activity==='Exercices')c.exerciseDone+=x.minutes;if(x.mastery)c.mastery=x.mastery;else if(c.mastery==='Non commencé')c.mastery='En cours';}c.mastered=c.mastery==='Maîtrisé';}}
