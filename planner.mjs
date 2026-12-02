@@ -48,7 +48,7 @@ export function plan(subjects,days){
    if(!eligible.length)break;
    const score=t=>{const future=days.slice(i).filter(x=>!t.deadline||x.date<t.deadline).reduce((a,x)=>a+num(x.minutes)*.85,0);return t.remaining/Math.max(30,future)*100+Math.min(14,i-t.last)*.7+t.ects*.2+(t.activity==='Révision'&&t.reviewDue?15:0)+(t.deadline&&d.date>=t.deadline?100:0);};
    eligible.sort((a,b)=>score(b)-score(a));const t=eligible[0];
-   const n=Math.min(90,left-pause,t.remaining);if(pause)blocks.push({type:'pause',minutes:pause});
+   const cap=left-pause>90&&left-pause<135?Math.ceil((left-pause-10)/2):90;const n=Math.min(cap,left-pause,t.remaining);if(pause)blocks.push({type:'pause',minutes:pause});
    blocks.push({type:'study',activity:t.activity,subject:t.subject,chapter:t.chapter,subjectId:t.subjectId,chapterId:t.chapterId,minutes:n});left-=n+pause;t.remaining-=n;t.last=i;
   }
   result.push({...d,blocks,unused:left});
