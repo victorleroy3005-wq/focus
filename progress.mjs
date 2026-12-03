@@ -1,4 +1,4 @@
-import {adaptEstimate} from './planner.mjs?v=156';
+import {adaptEstimate} from './planner.mjs?v=157';
 export function samplesFor(sessions,chapterId,activity="Apprentissage"){let last=0;return sessions.filter(x=>x.chapterId===chapterId&&x.activity===activity).sort((a,b)=>a.ended-b.ended).map(x=>{const next=Math.max(last,x.slide||0),r={slides:next-last,minutes:x.minutes,ended:x.ended};last=next;return r}).filter(x=>x.minutes>0)}
 export function adjustedTarget(target,slides,samples){return slides>0?adaptEstimate(target/slides,samples)*slides:target}
 export function weekProgress(sessions,days,localDate){const keys=new Set(days.map(d=>d.date));return {actual:sessions.filter(x=>keys.has(localDate(new Date(x.ended)))).reduce((a,x)=>a+x.minutes,0),planned:days.reduce((a,d)=>a+d.blocks.filter(b=>b.type==='study').reduce((n,b)=>n+b.minutes,0),0)}}
