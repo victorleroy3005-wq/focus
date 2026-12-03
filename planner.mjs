@@ -1,4 +1,4 @@
-import {shift} from "./calendar.mjs?v=157";
+import {shift} from "./calendar.mjs?v=158";
 const isExam=e=>/^examen(?: écrit| oral)?$/i.test(e.type||'');
 const isAssessment=e=>isExam(e)||/^(test|exercice cot[ée])$/i.test(e.type||'');
 const num=x=>Math.max(0,Number(x)||0);
